@@ -1,53 +1,31 @@
 import { ListIcon, ListOrdered } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useEditorStore } from "@/store/useEditorStore";
+import ToolbarMenu, { ToolbarMenuItem } from "@/components/tools/ToolbarMenu";
 
 const List = () => {
   const { editor } = useEditorStore();
-  const lists = [
-    {
-      label: "Bullet List",
-      icon: ListIcon,
-      isActive: () => editor?.isActive("bulletList"),
-      onClick: () => editor?.chain().focus().toggleBulletList().run(),
-    },
-    {
-      label: "Ordered List",
-      icon: ListOrdered,
-      isActive: () => editor?.isActive("orderedList"),
-      onClick: () => editor?.chain().focus().toggleBulletList().run(),
-    },
-  ];
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className="h-7 min-w-7 flex justify-center items-center shrink-0 rounded-sm hover:bg-neutral-200/80 px-1.5 overflow-hidden text-sm">
-          <ListIcon className="size-4" />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="p-1 flex flex-col gap-y-1">
-        {lists.map(({ label, onClick, isActive, icon: Icon }) => (
-          <button
-            key={label}
-            onClick={onClick}
-            className={cn(
-              "flex items-center gap-x-2 px-2 py-1 rounded-sm hover:bg-neutral-200/80",
-              isActive() && "bg-neutral-200/80"
-            )}
-          >
-            <Icon className="size-4" />
-            <span className="text-sm">{label}</span>
-          </button>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <ToolbarMenu
+      label="List"
+      icon={editor?.isActive("orderedList") ? ListOrdered : ListIcon}
+    >
+      <ToolbarMenuItem
+        icon={ListIcon}
+        isActive={editor?.isActive("bulletList")}
+        onSelect={() => editor?.chain().focus().toggleBulletList().run()}
+      >
+        Bulleted list
+      </ToolbarMenuItem>
+      <ToolbarMenuItem
+        icon={ListOrdered}
+        isActive={editor?.isActive("orderedList")}
+        onSelect={() => editor?.chain().focus().toggleOrderedList().run()}
+      >
+        Numbered list
+      </ToolbarMenuItem>
+    </ToolbarMenu>
   );
 };
 

@@ -1,7 +1,7 @@
-import ScreenLoader from "@/components/ScreenLoader";
+import DocumentSkeleton from "@/components/skeletons/DocumentSkeleton";
 
 const Loading = () => {
-  return <ScreenLoader label="Document Loading..." />;
+  return <DocumentSkeleton />;
 };
 
 export default Loading;

@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
+import { canManage, getRole, requireRole, requireUser } from "./access";
 
 export const create = mutation({
   args: {
@@ -8,10 +9,7 @@ export const create = mutation({
     initialContent: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const user = await ctx.auth.getUserIdentity();
-    if (!user) {
-      throw new ConvexError("User not authenticated");
-    }
+    const user = await requireUser(ctx);
 
     const orgId = (user.org_id as string) || undefined;
 
@@ -32,10 +30,7 @@ export const get = query({
     paginationOpts: paginationOptsValidator,
   },
   handler: async (ctx, { search, paginationOpts }) => {
-    const user = await ctx.auth.getUserIdentity();
-    if (!user) {
-      throw new ConvexError("User not authenticated");
-    }
+    const user = await requireUser(ctx);
 
     const orgId = (user.org_id as string) || undefined;
 
@@ -74,18 +69,32 @@ export const get = query({
 export const removeById = mutation({
   args: { id: v.id("documents") },
   handler: async (ctx, args) => {
-    const user = await ctx.auth.getUserIdentity();
-    if (!user) {
-      throw new ConvexError("User not authenticated");
-    }
+    const user = await requireUser(ctx);
 
     const document = await ctx.db.get(args.id);
     if (!document) {
       throw new ConvexError("Document not found");
     }
 
-    if (document.ownerId !== user.subject && user.org_role !== "admin") {
+    if (!canManage(user, document)) {
       throw new ConvexError("Unauthorized to delete this document");
+    }
+
+    const images = await ctx.db
+      .query("images")
+      .withIndex("by_document_id", (q) => q.eq("documentId", args.id))
+      .collect();
+    for (const image of images) {
+      await ctx.storage.delete(image.storageId);
+      await ctx.db.delete(image._id);
+    }
+
+    const shares = await ctx.db
+      .query("shares")
+      .withIndex("by_document_id_and_email", (q) => q.eq("documentId", args.id))
+      .collect();
+    for (const share of shares) {
+      await ctx.db.delete(share._id);
     }
 
     await ctx.db.delete(args.id);
@@ -97,17 +106,14 @@ export const removeById = mutation({
 export const updateById = mutation({
   args: { id: v.id("documents"), title: v.string() },
   handler: async (ctx, args) => {
-    const user = await ctx.auth.getUserIdentity();
-    if (!user) {
-      throw new ConvexError("User not authenticated");
-    }
+    const user = await requireUser(ctx);
 
     const document = await ctx.db.get(args.id);
     if (!document) {
       throw new ConvexError("Document not found");
     }
 
-    if (document.ownerId !== user.subject && user.org_role !== "admin") {
+    if (!canManage(user, document)) {
       throw new ConvexError("Unauthorized to update this document");
     }
 
@@ -122,23 +128,29 @@ export const updateById = mutation({
 export const getById = query({
   args: { id: v.id("documents") },
   handler: async (ctx, args) => {
-    const document = await ctx.db.get(args.id);
-    if (!document) {
-      throw new ConvexError("Document not found");
-    }
+    const user = await requireUser(ctx);
 
-    return document;
+    const { document, role } = await requireRole(
+      ctx,
+      user,
+      args.id,
+      "viewer"
+    );
+
+    return { ...document, role, canManage: canManage(user, document) };
   },
 });
 
 export const getByIds = query({
   args: { ids: v.array(v.id("documents")) },
   handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+
     const documents = [];
 
     for (const id of args.ids) {
       const document = await ctx.db.get(id);
-      if (document) {
+      if (document && (await getRole(ctx, user, document))) {
         documents.push({
           id: document._id,
           name: document.title,

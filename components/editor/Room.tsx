@@ -7,37 +7,32 @@ import {
 } from "@liveblocks/react/suspense";
 import { useParams } from "next/navigation";
 import { Id } from "@/convex/_generated/dataModel";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { ReactNode, useRef } from "react";
 
 import { User } from "@/types";
 import { getDocs } from "@/actions/getDocs";
 import { DEFAULT_MARGIN } from "@/constant";
-import { getUsers } from "@/actions/getUsers";
-import ScreenLoader from "@/components/ScreenLoader";
+import { getPeople, getUsers } from "@/actions/getUsers";
+import { loadPageSetup } from "@/lib/page-setup-copy";
+import DocumentSkeleton from "@/components/skeletons/DocumentSkeleton";
 
 interface RoomProps {
   children: ReactNode;
 }
 
 const Room = ({ children }: RoomProps) => {
-  const [users, setUsers] = useState<User[]>([]);
-  const { documentId } = useParams<{ documentId: string }>();
+  const { documentId } = useParams<{ documentId: Id<"documents"> }>();
+  // Asked for once, when someone first types @ in a comment
+  const people = useRef<Promise<User[]> | null>(null);
 
-  const fetchUsers = useMemo(
-    () => async () => {
-      try {
-        const list = await getUsers();
-        setUsers(list);
-      } catch {
-        toast.error("Failed to fetch users");
-      }
-    },
-    []
-  );
-
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
+  const loadPeople = () => {
+    people.current ??= getPeople(documentId).catch(() => {
+      toast.error("Couldn't load people to mention.");
+      people.current = null;
+      return [];
+    });
+    return people.current;
+  };
 
   return (
     <LiveblocksProvider
@@ -53,20 +48,12 @@ const Room = ({ children }: RoomProps) => {
 
         return await response.json();
       }}
-      resolveUsers={({ userIds }) => {
-        return userIds.map(
-          (userId) => users.find((user) => user.id === userId) || undefined
-        );
-      }}
-      resolveMentionSuggestions={({ text }) => {
-        let filteredUsers = users;
-        if (text) {
-          filteredUsers = users.filter((user) =>
-            user.name.toLowerCase().includes(text.toLowerCase())
-          );
-        }
-
-        return filteredUsers.map((user) => user.id);
+      resolveUsers={({ userIds }) => getUsers(documentId, userIds)}
+      resolveMentionSuggestions={async ({ text }) => {
+        const users = await loadPeople();
+        return users
+          .filter(({ name }) => name.toLowerCase().includes(text.toLowerCase()))
+          .map(({ id }) => id);
       }}
       resolveRoomsInfo={async ({ roomIds }) => {
         const documents = await getDocs(roomIds as Id<"documents">[]);
@@ -81,10 +68,14 @@ const Room = ({ children }: RoomProps) => {
         initialStorage={{
           leftMargin: DEFAULT_MARGIN,
           rightMargin: DEFAULT_MARGIN,
+          topMargin: DEFAULT_MARGIN,
+          bottomMargin: DEFAULT_MARGIN,
+          // Only set when this document was just made as a copy
+          ...loadPageSetup(documentId),
         }}
       >
         <ClientSideSuspense
-          fallback={<ScreenLoader label="Entering Room..." />}
+          fallback={<DocumentSkeleton />}
         >
           {children}
         </ClientSideSuspense>

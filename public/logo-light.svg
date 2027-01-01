@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <path d="M27 27C45 26 59 39 60 60C39 59 26 45 27 27Z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+  </mask>
+  <mask id="shaft" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <path d="M37 37L53 53" stroke="#000" stroke-width="3" stroke-linecap="round"/>
+  </mask>
+  <circle cx="28" cy="28" r="19" stroke="#ffffff" stroke-width="9" mask="url(#gap)"/>
+  <path d="M27 27C45 26 59 39 60 60C39 59 26 45 27 27Z" fill="#e9327c" mask="url(#shaft)"/>
+</svg>

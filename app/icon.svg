@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <style>.ring { stroke: #001a49 } @media (prefers-color-scheme: dark) { .ring { stroke: #ffffff } }</style>
+  <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
+    <rect width="64" height="64" fill="#fff"/>
+    <path d="M25 25C48 23 63 38 63 63C38 63 23 48 25 25Z" fill="#000" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
+  </mask>
+  <circle cx="27" cy="27" r="20" class="ring" stroke-width="11" mask="url(#gap)"/>
+  <path d="M25 25C48 23 63 38 63 63C38 63 23 48 25 25Z" fill="#e9327c"/>
+</svg>

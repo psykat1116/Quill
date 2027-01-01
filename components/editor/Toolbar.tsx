@@ -19,17 +19,24 @@ import Align from "@/components/tools/Align";
 import Photo from "@/components/tools/Photo";
 import Anchor from "@/components/tools/Anchor";
 import Heading from "@/components/tools/Heading";
+import Zoom from "@/components/tools/Zoom";
 import FontSize from "@/components/tools/FontSize";
 import TextColor from "@/components/tools/TextColor";
-import { Separator } from "@/components/ui/separator";
+import TableTools from "@/components/tools/TableTools";
 import FontFamily from "@/components/tools/FontFamily";
 import LineHeight from "@/components/tools/LineHeight";
 import { useEditorStore } from "@/store/useEditorStore";
+import { useViewStore } from "@/store/useViewStore";
 import ToolbarButton from "@/components/tools/ToolbarButton";
 import HighlightColor from "@/components/tools/HighlightColor";
 
+const Divider = () => (
+  <div aria-hidden="true" className="mx-1 h-5 w-px shrink-0 bg-slate-300" />
+);
+
 const Toolbar = () => {
   const { editor } = useEditorStore();
+  const { spellCheck, toggle } = useViewStore();
 
   const sections: {
     label: string;
@@ -60,15 +67,10 @@ const Toolbar = () => {
         },
       },
       {
-        label: "Spell Check",
+        label: "Spell check",
         icon: SpellCheck,
-        onClick: () => {
-          const current = editor?.view.dom.getAttribute("spellcheck");
-          editor?.view.dom.setAttribute(
-            "spellcheck",
-            current === "false" ? "true" : "false"
-          );
-        },
+        onClick: () => toggle("spellCheck"),
+        isActive: spellCheck,
       },
     ],
     [
@@ -107,7 +109,7 @@ const Toolbar = () => {
     ],
     [
       {
-        label: "Comment",
+        label: "Add comment",
         icon: MessageSquarePlus,
         onClick: () => {
           editor?.chain().focus().addPendingComment().run();
@@ -115,7 +117,7 @@ const Toolbar = () => {
         isActive: editor?.isActive("liveblocksCommentMark"),
       },
       {
-        label: "List Todo",
+        label: "Checklist",
         icon: ListTodo,
         onClick: () => {
           editor?.chain().focus().toggleTaskList().run();
@@ -123,7 +125,7 @@ const Toolbar = () => {
         isActive: editor?.isActive("taskList"),
       },
       {
-        label: "Remove Formatting",
+        label: "Clear formatting",
         icon: RemoveFormatting,
         onClick: () => {
           editor?.chain().focus().unsetAllMarks().run();
@@ -133,29 +135,36 @@ const Toolbar = () => {
   ];
 
   return (
-    <div className="bg-[#f1f4f9] px-2.5 py-0.5 rounded-[24px] min-h-[40px] flex items-center gap-x-0.5 overflow-x-auto">
+    <div
+      role="toolbar"
+      aria-label="Formatting"
+      className="flex min-h-10 items-center gap-0.5 overflow-x-auto rounded-lg bg-slate-100 px-2 [scrollbar-width:none]"
+    >
       {sections[0].map((item) => (
         <ToolbarButton key={item.label} {...item} />
       ))}
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
-      <FontFamily />
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
+      <Zoom />
+      <Divider />
       <Heading />
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
+      <Divider />
+      <FontFamily />
+      <Divider />
       <FontSize />
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
+      <Divider />
       {sections[1].map((item) => (
         <ToolbarButton key={item.label} {...item} />
       ))}
       <TextColor />
       <HighlightColor />
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
+      <Divider />
       <Anchor />
       <Photo />
+      <Divider />
       <Align />
       <LineHeight />
       <List />
-      <Separator orientation="vertical" className="h-6 bg-neutral-300" />
+      <TableTools />
+      <Divider />
       {sections[2].map((item) => (
         <ToolbarButton key={item.label} {...item} />
       ))}

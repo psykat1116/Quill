@@ -7,18 +7,21 @@ interface AvatarProps {
   name: string;
 }
 
-const Avatars = ({ src, name }: AvatarProps) => {
+const Avatar = ({ src, name }: AvatarProps) => {
   return (
     <div
       style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
-      className="group -ml-2 flex shrink-0 place-content-center relative border-4 border-white rounded-full bg-gray-400"
+      className="group relative -ml-2 shrink-0 rounded-full bg-slate-300 ring-2 ring-white first:ml-0"
     >
-      <div className="opacity-0 group-hover:opaity-100 absolute top-full py-1 px-2 text-white text-xs rounded-lg mt-2.5 z-10 bg-black whitespace-nowrap transition-opacity">
+      <Image alt={name} src={src} fill sizes="32px" className="rounded-full" />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-full z-10 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900 px-2 py-1 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100"
+      >
         {name}
-      </div>
-      <Image alt={name} src={src} fill className="rounded-full" />
+      </span>
     </div>
   );
 };
 
-export default Avatars;
+export default Avatar;

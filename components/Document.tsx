@@ -2,8 +2,14 @@
 import { api } from "@/convex/_generated/api";
 import { Preloaded, usePreloadedQuery } from "convex/react";
 
+import { AccessProvider } from "@/hook/useAccess";
 import Room from "@/components/editor/Room";
 import Editor from "@/components/editor/Editor";
+import WordCount from "@/components/editor/WordCount";
+import Outline from "@/components/editor/Outline";
+import EditorDialogs from "@/components/editor/EditorDialogs";
+import FindReplace from "@/components/editor/FindReplace";
+import ReadingToolbar from "@/components/editor/ReadingToolbar";
 import Navbar from "@/components/navbar/Navbar";
 import Toolbar from "@/components/editor/Toolbar";
 
@@ -13,19 +19,27 @@ interface DocumentProps {
 
 const Document = ({ preloadedDocument }: DocumentProps) => {
   const document = usePreloadedQuery(preloadedDocument);
+  const { role, canManage } = document;
 
   return (
-    <Room>
-      <div className="min-h-screen bg-[#fafbfb]">
-        <div className="flex flex-col pt-2 px-4 gap-2 fixed top-0 left-0 right-0 z-10 bg-[#fafbfd] print:hidden">
-          <Navbar data={document} />
-          <Toolbar />
+    <AccessProvider role={role} canManage={canManage}>
+      {/* The key reconnects with the new permissions when the role changes */}
+      <Room key={role}>
+        <div className="min-h-dvh bg-canvas print:bg-white">
+          <header className="sticky top-0 z-10 flex flex-col gap-2 border-b bg-white px-3 py-2 sm:px-4 print:hidden">
+            <Navbar data={document} />
+            {role === "editor" ? <Toolbar /> : <ReadingToolbar />}
+          </header>
+          <main>
+            <Editor initialContent={document.initialContent} />
+            <FindReplace />
+            <Outline />
+            <WordCount />
+          </main>
+          <EditorDialogs id={document._id} title={document.title} />
         </div>
-        <div className="pt-[114px] print:pt-0">
-          <Editor initialContent={document.initialContent} />
-        </div>
-      </div>
-    </Room>
+      </Room>
+    </AccessProvider>
   );
 };
 

@@ -4,56 +4,59 @@ import { Search, X } from "lucide-react";
 
 import { useSearch } from "@/hook/useSearch";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 
 const SearchInput = () => {
-  const [, setSearch] = useSearch("search");
-  const [value, setValue] = useState("");
+  const [search, setSearch] = useSearch("search");
+  const [value, setValue] = useState(search);
+  const [lastSearch, setLastSearch] = useState(search);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // Follow changes made elsewhere, such as "Clear search" or the back button
+  if (search !== lastSearch) {
+    setLastSearch(search);
+    setValue(search);
+  }
 
   const handleClear = () => {
     setValue("");
-    inputRef.current?.blur();
+    setSearch("");
+    inputRef.current?.focus();
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSearch(value);
+    setSearch(value.trim());
     inputRef.current?.blur();
   };
 
   return (
-    <div className="flex-1 flex items-center justify-center">
-      <form onSubmit={handleSubmit} className="relative max-w-[720px] w-full">
-        <Input
-          autoFocus
-          ref={inputRef}
-          placeholder="Search..."
-          className="placeholder:text-neutral-800 px-8 md:px-11 w-full border-none bg-[#f0f4f8] rounded-sm h-[30px] md:h-[40px] focus-visible:ring-0 text-sm md:text-base"
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
-        />
-        <Button
-          className="absolute md:left-2 top-[51%] -translate-y-1/2 [&_svg]:size-4 hover:bg-transparent rounded-full"
-          type="submit"
-          size="icon"
-          variant="ghost"
+    <form role="search" onSubmit={handleSubmit} className="relative w-full">
+      <button
+        type="submit"
+        aria-label="Search"
+        className="absolute left-1 top-1/2 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <Search className="size-4.5" />
+      </button>
+      <Input
+        ref={inputRef}
+        value={value}
+        aria-label="Search documents by title"
+        placeholder="Search documents"
+        onChange={(e) => setValue(e.target.value)}
+        className="h-11 rounded-lg border-transparent bg-slate-100 px-11 shadow-none hover:bg-slate-200/60 focus-visible:bg-white md:text-base"
+      />
+      {value && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={handleClear}
+          className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
-          <Search />
-        </Button>
-        {value && (
-          <Button
-            onClick={handleClear}
-            className="absolute right-0 md:right-3 top-1/2 -translate-y-1/2 [&_svg]:size-4 hover:bg-transparent rounded-full"
-            type="button"
-            size="icon"
-            variant="ghost"
-          >
-            <X />
-          </Button>
-        )}
-      </form>
-    </div>
+          <X className="size-4.5" />
+        </button>
+      )}
+    </form>
   );
 };
 

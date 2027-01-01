@@ -20,27 +20,38 @@ import { Id } from "@/convex/_generated/dataModel";
 
 interface RenameDialogProps {
   title: string;
-  children: React.ReactNode;
+  /** The button that opens it. Leave out when using `open`. */
+  children?: React.ReactNode;
   documentId: Id<"documents">;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const RenameDialog = ({ documentId, children, title }: RenameDialogProps) => {
+const RenameDialog = ({
+  documentId,
+  children,
+  title,
+  open: controlledOpen,
+  onOpenChange,
+}: RenameDialogProps) => {
   const update = useMutation(api.documents.updateById);
   const [isUpdating, setIsUpdating] = useState(false);
   const [text, setText] = useState(title);
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
 
-  const handleUpdate = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleUpdate = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setIsUpdating(true);
     await update({ id: documentId, title: text.trim() || "Untitled" })
       .then(() => {
-        toast.success("Document renamed successfully");
+        toast.success("Document renamed");
         setOpen(false);
       })
-      .catch((error) => {
-        toast.error("Error renaming document: " + error);
+      .catch(() => {
+        toast.error("Couldn't rename. Only the owner or an admin can do this.");
       })
       .finally(() => {
         setIsUpdating(false);
@@ -49,21 +60,25 @@ const RenameDialog = ({ documentId, children, title }: RenameDialogProps) => {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{children}</DialogTrigger>
+      {children && <DialogTrigger asChild>{children}</DialogTrigger>}
       <DialogContent onClick={(e) => e.stopPropagation()}>
         <form onSubmit={handleUpdate}>
           <DialogHeader>
-            <DialogTitle>Are you sure?</DialogTitle>
+            <DialogTitle>Rename document</DialogTitle>
             <DialogDescription>
-              Enter a new name for this document
+              Everyone with access will see the new name.
             </DialogDescription>
           </DialogHeader>
           <div className="my-4">
-            <Input value={text} onChange={(e) => setText(e.target.value)} />
+            <Input
+              autoFocus
+              value={text}
+              aria-label="Document name"
+              onChange={(e) => setText(e.target.value)} />
           </div>
           <DialogFooter>
             <DialogClose asChild disabled={isUpdating}>
-              <Button variant="outline">Cancel</Button>
+              <Button type="button" variant="outline">Cancel</Button>
             </DialogClose>
             <Button type="submit" disabled={isUpdating}>
               Save

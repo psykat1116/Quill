@@ -6,24 +6,29 @@ import SearchInput from "@/components/navbar/SearchInput";
 
 const HomeNavbar = () => {
   return (
-    <nav className="flex items-center justify-between h-full bg-white mx-3 w-[calc(100%-24px)] px-4 rounded-md shadow-md gap-x-5">
-      <div className="flex gap-2 items-center shrink-0">
-        <Link href="/">
-          <Image src="/logo.svg" alt="Logo" width={30} height={30} />
+    <header className="sticky top-0 z-10 border-b bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 sm:px-6 md:flex-nowrap">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 lg:w-60"
+        >
+          <Image src="/logo.svg" alt="" width={32} height={32} />
+          <span className="text-xl font-semibold">Quill</span>
         </Link>
-        <h3 className="text-xl font-bold hidden md:block">Quill</h3>
+        <div className="order-last w-full md:order-none md:max-w-2xl md:flex-1">
+          <SearchInput />
+        </div>
+        <div className="flex shrink-0 items-center justify-end gap-3 lg:w-60">
+          <OrganizationSwitcher
+            afterCreateOrganizationUrl="/"
+            afterLeaveOrganizationUrl="/"
+            afterSelectOrganizationUrl="/"
+            afterSelectPersonalUrl="/"
+          />
+          <UserButton />
+        </div>
       </div>
-      <SearchInput />
-      <div className="flex gap-3 items-center">
-        <OrganizationSwitcher
-          afterCreateOrganizationUrl="/"
-          afterLeaveOrganizationUrl="/"
-          afterSelectOrganizationUrl="/"
-          afterSelectPersonalUrl="/"
-        />
-        <UserButton />
-      </div>
-    </nav>
+    </header>
   );
 };
 

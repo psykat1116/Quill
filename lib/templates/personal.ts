@@ -1,0 +1,247 @@
+import { Template } from "@/types";
+import {
+  bold,
+  bullets,
+  checklist,
+  gap,
+  grid,
+  h1,
+  h2,
+  h3,
+  line,
+  p,
+  picture,
+  quote,
+  steps,
+  table,
+} from "@/lib/templates/html";
+
+const SERIF = "Georgia";
+const MUTED = "#64748b";
+const ORANGE = "#c2410c";
+const PINK = "#be185d";
+const GREEN = "#15803d";
+const BLUE = "#1d4ed8";
+
+export const education: Template[] = [
+  {
+    id: "essay",
+    label: "Essay",
+    category: "Education",
+    initialContent: [
+      picture("books", "Open book beside a quill"),
+      p("[Your name]", { font: SERIF }),
+      p("[Teacher’s name]", { font: SERIF }),
+      p("[Class], [date]", { font: SERIF }),
+      gap,
+      h1("[Essay title]", { align: "center", font: SERIF }),
+      p(
+        "[Introduction: open with the question, give the background a reader needs, and end with your main argument in one sentence.]",
+        { font: SERIF },
+      ),
+      gap,
+      p(
+        "[First point: make the claim, show the evidence, then explain how it supports your argument.]",
+        { font: SERIF },
+      ),
+      gap,
+      p("[Second point, built the same way.]", { font: SERIF }),
+      gap,
+      p("[The strongest objection, and your answer to it.]", { font: SERIF }),
+      gap,
+      p("[Conclusion: what the evidence shows, and why it matters.]", {
+        font: SERIF,
+      }),
+      h2("Sources", { font: SERIF }),
+      steps(["[Author, title, year]", "[Author, title, year]"]),
+    ].join(""),
+  },
+  {
+    id: "report",
+    label: "Report",
+    category: "Education",
+    initialContent: [
+      picture("report", "Geometric shapes"),
+      h1("[Report title]", { color: BLUE, size: 40 }),
+      p("[Subtitle or question]", { size: 20, color: MUTED }),
+      p("[Your name], [date]"),
+      line,
+      h2("Summary", { color: BLUE }),
+      p("[What you looked at, what you found and what you recommend.]"),
+      h2("Method", { color: BLUE }),
+      p("[How you collected the information.]"),
+      h2("Findings", { color: BLUE }),
+      table([
+        ["Measure", "Before", "After"],
+        ["[Measure]", "[0]", "[0]"],
+        ["[Measure]", "[0]", "[0]"],
+      ]),
+      p("[What the numbers mean.]"),
+      h2("Recommendations", { color: BLUE }),
+      steps(["[Most important action]", "[Next action]"]),
+      h2("Sources", { color: BLUE }),
+      bullets(["[Source]"]),
+    ].join(""),
+  },
+  {
+    id: "class-notes",
+    label: "Class notes",
+    category: "Education",
+    initialContent: [
+      picture("notebook", "Notebook on a chalkboard"),
+      h1("[Topic]", { color: GREEN }),
+      p("[Class] · [Date]", { color: MUTED }),
+      h2("Big question"),
+      quote("[What should you be able to answer after this class?]"),
+      h2("Notes"),
+      bullets(["[Idea in your own words]", "[Example]", "[Idea]"]),
+      h2("New words"),
+      table([
+        ["Word", "Meaning"],
+        ["[Word]", "[Meaning]"],
+        ["[Word]", "[Meaning]"],
+      ]),
+      h2("Summary"),
+      p(
+        "[Three sentences, written after class without looking at your notes.]",
+      ),
+      h2("To do"),
+      checklist(["[Reading or homework], due [date]", "Ask about [question]"]),
+    ].join(""),
+  },
+  {
+    id: "lesson-plan",
+    label: "Lesson plan",
+    category: "Education",
+    initialContent: [
+      picture("school", "Books, a globe and pencils"),
+      h1("[Lesson title]", { color: PINK }),
+      grid([
+        [`${bold("Subject")}: [Subject]`, `${bold("Level")}: [Year or level]`],
+        [`${bold("Date")}: [Date]`, `${bold("Length")}: [60] minutes`],
+      ]),
+      h2("By the end, students can"),
+      bullets(["[Something you can see them do]"]),
+      h2("Materials"),
+      checklist(["[Material]", "[Material]"]),
+      h2("Plan"),
+      table([
+        ["Time", "Activity", "What to check"],
+        ["5 min", "Warm-up: [question]", "[What they already know]"],
+        ["15 min", "Explain: [main idea]", "[Question to ask]"],
+        ["25 min", "Practice: [task]", "[Common mistake]"],
+        ["15 min", "Share and sum up", "[Exit question]"],
+      ]),
+      h2("Homework"),
+      p("[Task]"),
+    ].join(""),
+  },
+];
+
+export const personal: Template[] = [
+  {
+    id: "recipe",
+    label: "Recipe",
+    category: "Personal",
+    initialContent: [
+      h1("[Dish name]", { color: ORANGE, size: 40, font: SERIF }),
+      p("[Where the recipe comes from, or why you love it]", { color: MUTED }),
+      picture("pasta", "Plate of pasta with tomatoes and basil"),
+      grid([
+        [
+          `${bold("Serves")} [4]`,
+          `${bold("Prepare")} [15] min`,
+          `${bold("Cook")} [30] min`,
+        ],
+      ]),
+      h2("Ingredients", { color: ORANGE, font: SERIF }),
+      checklist([
+        "[Amount] [ingredient]",
+        "[Amount] [ingredient]",
+        "[Amount] [ingredient]",
+        "[Amount] [ingredient]",
+      ]),
+      h2("Steps", { color: ORANGE, font: SERIF }),
+      steps(["[First step]", "[Second step]", "[Third step]"]),
+      h3("Tip", { color: ORANGE }),
+      p("[A swap, a shortcut, or how to keep leftovers]"),
+    ].join(""),
+  },
+  {
+    id: "travel-plan",
+    label: "Travel plan",
+    category: "Personal",
+    initialContent: [
+      picture("beach", "Beach at sunset"),
+      h1("[Destination]", { color: BLUE, size: 44 }),
+      p("[Start date] to [end date] with [people]", { color: MUTED }),
+      h2("Bookings"),
+      table([
+        ["What", "When", "Reference"],
+        ["Travel there", "[Date, time]", "[Code]"],
+        ["Place to stay", "[Dates]", "[Code]"],
+        ["Travel back", "[Date, time]", "[Code]"],
+      ]),
+      h2("Day 1: [theme]", { color: BLUE }),
+      bullets(["Morning: [plan]", "Afternoon: [plan]", "Evening: [plan]"]),
+      h2("Day 2: [theme]", { color: BLUE }),
+      bullets(["Morning: [plan]", "Afternoon: [plan]", "Evening: [plan]"]),
+      h2("Before we go"),
+      checklist(["Check passports or ID", "Tell the bank", "Pack [item]"]),
+    ].join(""),
+  },
+  {
+    id: "weekly-planner",
+    label: "Weekly planner",
+    category: "Personal",
+    initialContent: [
+      picture("planner", "Calendar beside a cup of coffee"),
+      h1("Week of [date]", { color: GREEN }),
+      h3("Most important this week"),
+      checklist(["[Goal]", "[Goal]", "[Goal]"]),
+      gap,
+      table([
+        ["Day", "Plans", "To do"],
+        [bold("Monday"), "", ""],
+        [bold("Tuesday"), "", ""],
+        [bold("Wednesday"), "", ""],
+        [bold("Thursday"), "", ""],
+        [bold("Friday"), "", ""],
+        [bold("Saturday"), "", ""],
+        [bold("Sunday"), "", ""],
+      ]),
+      h3("Notes"),
+      p("[Anything to remember]"),
+    ].join(""),
+  },
+  {
+    id: "event-plan",
+    label: "Event plan",
+    category: "Personal",
+    initialContent: [
+      picture("party", "Birthday cake, balloons and presents"),
+      h1("[Event name]", { align: "center", color: PINK, size: 40 }),
+      p("[Date], [time], [place]", { align: "center", size: 18 }),
+      line,
+      h2("To do", { color: PINK }),
+      checklist([
+        "Send invitations by [date]",
+        "Book [place or supplier]",
+        "Order food for [number] people",
+      ]),
+      h2("On the day", { color: PINK }),
+      table([
+        ["Time", "What", "Who"],
+        ["[Time]", "Set up", "[Name]"],
+        ["[Time]", "Guests arrive", "[Name]"],
+        ["[Time]", "[Main moment]", "[Name]"],
+      ]),
+      h2("Budget", { color: PINK }),
+      table([
+        ["Item", "Planned", "Spent"],
+        ["[Item]", "[0]", "[0]"],
+        ["[Item]", "[0]", "[0]"],
+      ]),
+    ].join(""),
+  },
+];

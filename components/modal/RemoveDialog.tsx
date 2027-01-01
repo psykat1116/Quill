@@ -2,6 +2,7 @@
 import { toast } from "sonner";
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import { useRouter } from "next/navigation";
 
 import {
   AlertDialog,
@@ -14,15 +15,28 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 
 interface RemoveDialogProps {
   documentId: Id<"documents">;
-  children: React.ReactNode;
+  /** The button that opens it. Leave out when using `open`. */
+  children?: React.ReactNode;
+  /** Leave the page first, when the open document is the one being deleted */
+  leaveFirst?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-const RemoveDialog = ({ documentId, children }: RemoveDialogProps) => {
+const RemoveDialog = ({
+  documentId,
+  children,
+  leaveFirst = false,
+  open,
+  onOpenChange,
+}: RemoveDialogProps) => {
+  const router = useRouter();
   const remove = useMutation(api.documents.removeById);
   const [isRemoving, setIsRemoving] = useState(false);
 
@@ -30,12 +44,13 @@ const RemoveDialog = ({ documentId, children }: RemoveDialogProps) => {
     e.preventDefault();
     e.stopPropagation();
     setIsRemoving(true);
+    if (leaveFirst) router.push("/");
     await remove({ id: documentId })
       .then(() => {
-        toast.success("Document deleted successfully");
+        toast.success("Document deleted");
       })
-      .catch((error) => {
-        toast.error("Error deleting document: " + error);
+      .catch(() => {
+        toast.error("Couldn't delete. Only the owner or an admin can do this.");
       })
       .finally(() => {
         setIsRemoving(false);
@@ -43,14 +58,16 @@ const RemoveDialog = ({ documentId, children }: RemoveDialogProps) => {
   };
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      {children && (
+        <AlertDialogTrigger asChild>{children}</AlertDialogTrigger>
+      )}
       <AlertDialogContent onClick={(e) => e.stopPropagation()}>
         <AlertDialogHeader>
-          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+          <AlertDialogTitle>Delete this document?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete the
-            document.
+            It will be removed for everyone who has access. This can&apos;t be
+            undone.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
@@ -60,7 +77,11 @@ const RemoveDialog = ({ documentId, children }: RemoveDialogProps) => {
           >
             Cancel
           </AlertDialogCancel>
-          <AlertDialogAction onClick={handleDelete} disabled={isRemoving}>
+          <AlertDialogAction
+            onClick={handleDelete}
+            disabled={isRemoving}
+            className={buttonVariants({ variant: "destructive" })}
+          >
             Delete
           </AlertDialogAction>
         </AlertDialogFooter>

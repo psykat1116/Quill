@@ -1,35 +1,31 @@
-import { type ColorResult, SketchPicker } from "react-color";
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useEditorStore } from "@/store/useEditorStore";
+import ColorGrid from "@/components/tools/ColorGrid";
+import ToolbarMenu from "@/components/tools/ToolbarMenu";
 
 const TextColor = () => {
   const { editor } = useEditorStore();
-  const value = editor?.getAttributes("textStyle")?.color || "#000000";
-
-  const onChange = (color: ColorResult) => {
-    editor?.chain().focus().setColor(color.hex).run();
-  };
+  const value = editor?.getAttributes("textStyle").color;
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button className="h-7 min-w-7 flex flex-col justify-center items-center shrink-0 rounded-sm hover:bg-neutral-200/80 px-1.5 overflow-hidden text-sm">
-          <span className="text-sm">A</span>
-          <div
-            className="h-0.5 w-full -mt-0.5"
-            style={{ backgroundColor: value }}
+    <ToolbarMenu
+      label="Text color"
+      value={
+        <span className="flex flex-col items-center font-medium leading-none">
+          A
+          <span
+            className="mt-0.5 h-1 w-4 rounded-full"
+            style={{ backgroundColor: value || "#000000" }}
           />
-        </button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent className="p-0">
-        <SketchPicker color={value} onChange={onChange} />
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </span>
+      }
+    >
+      <ColorGrid
+        value={value}
+        resetLabel="Default color"
+        onReset={() => editor?.chain().focus().unsetColor().run()}
+        onChange={(color) => editor?.chain().setColor(color).run()}
+      />
+    </ToolbarMenu>
   );
 };
 

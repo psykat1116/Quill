@@ -5,6 +5,7 @@ import { OrganizationSwitcher, UserButton } from "@clerk/nextjs";
 import Menu from "@/components/navbar/Menu";
 import Inbox from "@/components/navbar/Inbox";
 import Avatars from "@/components/navbar/Avatars";
+import ShareButton from "@/components/navbar/ShareButton";
 import { Doc } from "@/convex/_generated/dataModel";
 import DocInput from "@/components/navbar/DocInput";
 
@@ -14,28 +15,37 @@ interface NavbarProps {
 
 const Navbar = ({ data }: NavbarProps) => {
   return (
-    <nav className="flex items-center justify-between">
-      <div className="flex gap-2 items-center">
-        <Link href="/">
-          <Image src="/logo.svg" alt="Logo" width={36} height={36} />
+    <div className="flex items-center justify-between gap-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <Link
+          href="/"
+          aria-label="Back to documents"
+          className="shrink-0 rounded-md p-1 outline-none hover:bg-slate-100 focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Image src="/logo.svg" alt="" width={36} height={36} />
         </Link>
-        <div className="flex flex-col">
+        <div className="flex min-w-0 flex-col">
           <DocInput title={data.title} id={data._id} />
-          <Menu title={data.title} />
+          <Menu document={data} />
         </div>
       </div>
-      <div className="flex gap-3 items-center pl-6">
-        <Avatars />
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="hidden sm:block">
+          <Avatars />
+        </div>
         <Inbox />
-        <OrganizationSwitcher
-          afterCreateOrganizationUrl="/"
-          afterLeaveOrganizationUrl="/"
-          afterSelectOrganizationUrl="/"
-          afterSelectPersonalUrl="/"
-        />
+        <ShareButton />
+        <div className="hidden lg:block">
+          <OrganizationSwitcher
+            afterCreateOrganizationUrl="/"
+            afterLeaveOrganizationUrl="/"
+            afterSelectOrganizationUrl="/"
+            afterSelectPersonalUrl="/"
+          />
+        </div>
         <UserButton />
       </div>
-    </nav>
+    </div>
   );
 };
 

@@ -24,7 +24,7 @@ const DocIdPage = async ({ params }: DocIdPageProps) => {
     {
       id: documentId,
     },
-    { token }
+    { token },
   );
 
   if (!preloadedDocument) {

@@ -1,56 +1,44 @@
 import { Liveblocks } from "@liveblocks/node";
-import { api } from "@/convex/_generated/api";
-import { ConvexHttpClient } from "convex/browser";
-import { auth, currentUser } from "@clerk/nextjs/server";
+import { currentUser } from "@clerk/nextjs/server";
 
+import { Role } from "@/lib/roles";
 import { nameToColor } from "@/lib/color";
+import { getDisplayName } from "@/lib/display-name";
+import { openDocument } from "@/lib/open-document";
 
-const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 const liveblocks = new Liveblocks({
   secret: process.env.LIVEBLOCK_SECRET_KEY!,
 });
 
-export async function POST(req: Request) {
-  const { sessionClaims } = await auth();
-  if (!sessionClaims) {
-    return new Response("Unauthorized", { status: 401 });
-  }
+type Permissions = Parameters<
+  ReturnType<typeof liveblocks.prepareSession>["allow"]
+>[1];
 
+// Presence lets everyone see who else has the document open
+const permissions: Record<Role, Permissions> = {
+  viewer: ["*:read", "room:presence:write"],
+  commenter: ["*:read", "room:presence:write", "comments:write"],
+  editor: ["*:write"],
+};
+
+export async function POST(req: Request) {
   const user = await currentUser();
   if (!user) {
     return new Response("Unauthorized", { status: 401 });
   }
 
   const { room } = await req.json();
-  const document = await convex.query(api.documents.getById, {
-    id: room,
-  });
-
+  const document = typeof room === "string" ? await openDocument(room) : null;
   if (!document) {
     return new Response("Document not found", { status: 404 });
   }
 
-  const isOwner = document.ownerId === user.id;
-  const isOrganizationMember = !!(
-    document.organizationId && document.organizationId === sessionClaims.org_id
-  );
-
-  if (!isOwner && !isOrganizationMember) {
-    return new Response("Unauthorized", { status: 403 });
-  }
-
+  const name = getDisplayName(user);
   const session = liveblocks.prepareSession(user.id, {
-    userInfo: {
-      name:
-        user.firstName || user.primaryEmailAddress?.emailAddress || "Anonymous",
-      avatar: user.imageUrl,
-      color: nameToColor(
-        user.firstName || user.primaryEmailAddress?.emailAddress || "Anonymous"
-      ),
-    },
+    userInfo: { name, avatar: user.imageUrl, color: nameToColor(name) },
   });
 
-  session.allow(room, session.FULL_ACCESS);
+  session.allow(room, permissions[document.role]);
   const { body, status } = await session.authorize();
 
   return new Response(body, { status });

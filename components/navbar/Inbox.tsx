@@ -4,22 +4,17 @@ import { ClientSideSuspense } from "@liveblocks/react";
 
 import { Button } from "@/components/ui/button";
 import InboxMenu from "@/components/navbar/InboxMenu";
-import { Separator } from "@/components/ui/separator";
 
 const Inbox = () => {
   return (
     <ClientSideSuspense
       fallback={
-        <>
-          <Button disabled variant="ghost" className="relative" size="icon">
-            <Bell className="size-5" />
-          </Button>
-          <Separator className="h-6" orientation="vertical" />
-        </>
+        <Button disabled variant="ghost" size="icon" aria-label="Notifications">
+          <Bell className="size-5" />
+        </Button>
       }
     >
       <InboxMenu />
-      <Separator className="h-6" orientation="vertical" />
     </ClientSideSuspense>
   );
 };

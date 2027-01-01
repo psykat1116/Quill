@@ -1,9 +1,13 @@
+"use server";
+import { auth } from "@clerk/nextjs/server";
+import { fetchQuery } from "convex/nextjs";
+
 import { api } from "@/convex/_generated/api";
-import { ConvexHttpClient } from "convex/browser";
 import { Id } from "@/convex/_generated/dataModel";
 
-const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
-
 export async function getDocs(ids: Id<"documents">[]) {
-  return await convex.query(api.documents.getByIds, { ids });
+  const { getToken } = await auth();
+  const token = (await getToken({ template: "convex" })) || undefined;
+
+  return await fetchQuery(api.documents.getByIds, { ids }, { token });
 }

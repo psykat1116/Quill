@@ -1,12 +1,11 @@
 import { toast } from "sonner";
-import { Loader } from "lucide-react";
 import { useRef, useState } from "react";
 import { useMutation } from "convex/react";
-import { useStatus } from "@liveblocks/react";
-import { BsCloudCheck, BsCloudSlash } from "react-icons/bs";
+import { useStatus, useSyncStatus } from "@liveblocks/react";
+import { CloudCheck, CloudOff, RefreshCw } from "lucide-react";
 
+import { useAccess } from "@/hook/useAccess";
 import { api } from "@/convex/_generated/api";
-import { useDebounce } from "@/hook/useDebounce";
 import { Id } from "@/convex/_generated/dataModel";
 
 interface DocInputProps {
@@ -14,91 +13,89 @@ interface DocInputProps {
   id: Id<"documents">;
 }
 
-const DocInput = ({ title, id }: DocInputProps) => {
+const SaveStatus = ({ isRenaming }: { isRenaming: boolean }) => {
   const status = useStatus();
+  const syncStatus = useSyncStatus({ smooth: true });
+
+  let label = "Saved";
+  let Icon = CloudCheck;
+  if (status === "disconnected") {
+    label = "Offline";
+    Icon = CloudOff;
+  } else if (status !== "connected") {
+    label = "Connecting…";
+    Icon = RefreshCw;
+  } else if (isRenaming || syncStatus === "synchronizing") {
+    label = "Saving…";
+    Icon = RefreshCw;
+  }
+
+  return (
+    <span
+      role="status"
+      className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
+    >
+      <Icon aria-hidden="true" className="size-4" />
+      <span className="sr-only sm:not-sr-only">{label}</span>
+    </span>
+  );
+};
+
+const DocInput = ({ title, id }: DocInputProps) => {
+  const { canManage } = useAccess();
+  const update = useMutation(api.documents.updateById);
   const [isPending, setIsPending] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState(title || "Untitled");
+  // Only set while someone is editing the title
+  const [draft, setDraft] = useState<string | null>(null);
+  const isCancelled = useRef(false);
+  const value = draft ?? title;
 
-  const showLoader =
-    isPending || status === "connecting" || status === "reconnecting";
-  const showError = status === "disconnected";
-
-  const inputRef = useRef<HTMLInputElement>(null);
-  const mutate = useMutation(api.documents.updateById);
-
-  const devouncedUpdate = useDebounce((newValue: string) => {
-    if (newValue === title) return;
+  const handleBlur = () => {
+    const newTitle = draft?.trim();
+    if (isCancelled.current || !newTitle || newTitle === title) {
+      isCancelled.current = false;
+      setDraft(null);
+      return;
+    }
 
     setIsPending(true);
-    mutate({ id, title: newValue })
-      .then(() => {
-        toast.success("Document Updated");
-      })
+    update({ id, title: newTitle })
       .catch(() => {
-        toast.error("Error updating document");
+        toast.error("Couldn't rename. Only the owner or an admin can do this.");
       })
       .finally(() => {
         setIsPending(false);
+        setDraft(null);
       });
-  });
-
-  const handleSubmit = (e: React.FocusEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (value === title) return;
-    setIsPending(true);
-    mutate({ id, title: value })
-      .then(() => {
-        toast.success("Document Updated");
-        setIsEditing(false);
-      })
-      .catch(() => {
-        toast.error("Error updating document");
-      })
-      .finally(() => {
-        setIsPending(false);
-      });
-  };
-
-  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setValue(e.target.value);
-    devouncedUpdate(e.target.value);
   };
 
   return (
-    <div className="flex items-center gap-2">
-      {isEditing ? (
-        <form onSubmit={handleSubmit} className="relative w-fit max-w-[50ch]">
-          <span className="invisible whitespace-pre px-1.5 text-lg">
-            {value || "Untitled"}
-          </span>
-          <input
-            ref={inputRef}
-            value={value}
-            disabled={isPending}
-            onChange={onChange}
-            onBlur={() => setIsEditing(false)}
-            className="absolute inset-0 text-lg text-black px-1.5 bg-transparent truncate"
-          />
-        </form>
-      ) : (
+    <div className="flex min-w-0 items-center gap-2">
+      {/* The hidden copy of the title makes the field as wide as its text */}
+      <div className="relative h-7 min-w-16 max-w-[50vw] overflow-hidden sm:max-w-md">
         <span
-          onClick={() => {
-            setIsEditing(true);
-            setTimeout(() => {
-              inputRef.current?.focus();
-            }, 0);
-          }}
-          className="text-lg px-1.5 cursor-pointer truncate"
+          aria-hidden="true"
+          className="invisible whitespace-pre px-2 text-lg leading-7"
         >
-          {title || "Untitled"}
+          {value}
         </span>
-      )}
-      {!showError && !showLoader && <BsCloudCheck className="text-green-600" />}
-      {showLoader && (
-        <Loader className="animate-spin text-muted-foreground size-4" />
-      )}
-      {showError && <BsCloudSlash className="text-rose-600" />}
+        <input
+          value={value}
+          aria-label="Document title"
+          readOnly={!canManage}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={handleBlur}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") {
+              isCancelled.current = true;
+              e.currentTarget.blur();
+            }
+          }}
+          className="absolute inset-0 w-full truncate rounded-md border border-transparent bg-transparent px-1.5 text-lg outline-none focus:border-primary not-read-only:hover:border-input"
+        />
+      </div>
+      <SaveStatus isRenaming={isPending} />
     </div>
   );
 };

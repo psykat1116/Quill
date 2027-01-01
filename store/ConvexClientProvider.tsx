@@ -1,34 +1,42 @@
 "use client";
-import { ReactNode } from "react";
 import {
   ConvexReactClient,
   AuthLoading,
   Authenticated,
   Unauthenticated,
 } from "convex/react";
+import { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { ClerkProvider, useAuth } from "@clerk/nextjs";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
-import { ClerkProvider, useAuth, SignIn } from "@clerk/nextjs";
 
-import ScreenLoader from "@/components/ScreenLoader";
+import AuthScreen from "@/components/auth/AuthScreen";
+import HomeSkeleton from "@/components/skeletons/HomeSkeleton";
+import DocumentSkeleton from "@/components/skeletons/DocumentSkeleton";
 
 const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export function ConvexClientProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
   return (
     <ClerkProvider
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY!}
+      localization={{
+        signIn: { start: { titleCombined: "Sign in or create an account" } },
+      }}
     >
       <ConvexProviderWithClerk useAuth={useAuth} client={convex}>
         <Authenticated>{children}</Authenticated>
         <Unauthenticated>
-          <div className="flex flex-col justify-center items-center min-h-screen bg-gradient-to-br from-blue-700 to-indigo-900">
-            <div className="absolute inset-0 bg-white opacity-10 mix-blend-overlay" />
-            <div className="absolute top-0 left-0 w-32 h-32 bg-white opacity-20 blur-3xl transform rotate-45" />
-            <SignIn routing="hash" />
-          </div>
+          <AuthScreen />
         </Unauthenticated>
         <AuthLoading>
-          <ScreenLoader label="Authenticating..." />
+          {pathname.startsWith("/document/") ? (
+            <DocumentSkeleton />
+          ) : (
+            <HomeSkeleton />
+          )}
         </AuthLoading>
       </ConvexProviderWithClerk>
     </ClerkProvider>

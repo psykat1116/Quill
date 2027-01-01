@@ -17,6 +17,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://quill-nu.vercel.app"),
   title: "Quill | Seamless Writing & Real-Time Collaboration",
   description:
     "Quill is an advanced, AI-powered document editor designed for effortless writing, editing, and real-time collaboration. Whether you're drafting reports, brainstorming ideas, or co-writing with a team, Quill keeps everything fluid and organized. With intelligent formatting, seamless cloud sync, and distraction-free design, you can focus on what truly matters—your words. Write smarter, collaborate faster, and bring ideas to life with Quill. ✍️🚀",
@@ -46,13 +47,16 @@ export const metadata: Metadata = {
     siteName: "Quill",
     images: [
       {
-        url: "https://github.com/psykat1116/Quill/blob/master/public/Opengraph.png?raw=true",
-        width: 1920,
-        height: 909,
-        alt: "Quill | Seamless Writing & Real-Time Collaboration",
+        url: "/Opengraph.png",
+        width: 1200,
+        height: 630,
+        alt: "Quill: write documents together, in real time",
         type: "image/png",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
   },
 };
 

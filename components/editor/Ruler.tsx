@@ -1,14 +1,20 @@
 import { useRef, useState } from "react";
-import { useStorage, useMutation } from "@liveblocks/react";
+import { useMutation } from "@liveblocks/react";
 
 import Marker from "@/components/editor/Marker";
-import { DEFAULT_MARGIN, MIN_GAP } from "@/constant";
-
-const markers = Array.from({ length: 83 }, (_, i) => i);
+import { useAccess } from "@/hook/useAccess";
+import { usePageSetup } from "@/hook/usePageSetup";
+import { useViewStore } from "@/store/useViewStore";
+import { DEFAULT_MARGIN, MIN_GAP, RULER_TICK } from "@/constant";
 
 const Ruler = () => {
-  const leftMargin = useStorage((root) => root.leftMargin) || DEFAULT_MARGIN;
-  const rightMargin = useStorage((root) => root.rightMargin) || DEFAULT_MARGIN;
+  const zoom = useViewStore((state) => state.zoom);
+  const { canEdit } = useAccess();
+  const { width, leftMargin, rightMargin } = usePageSetup();
+  const markers = Array.from(
+    { length: Math.floor(width / RULER_TICK) + 1 },
+    (_, i) => i
+  );
   const setLeftMargin = useMutation(({ storage }, position: number) => {
     storage.set("leftMargin", position);
   }, []);
@@ -26,16 +32,16 @@ const Ruler = () => {
 
       if (container) {
         const containerRect = container.getBoundingClientRect();
-        const relativeX = e.clientX - containerRect.left;
-        const rawPosition = Math.max(10, Math.min(relativeX, 816));
+        const relativeX = (e.clientX - containerRect.left) / zoom;
+        const rawPosition = Math.max(10, Math.min(relativeX, width));
 
         if (isDraggingLeft) {
-          const maxLeftPosition = 816 - rightMargin - MIN_GAP;
+          const maxLeftPosition = width - rightMargin - MIN_GAP;
           const newLeftPosition = Math.min(rawPosition, maxLeftPosition);
           setLeftMargin(newLeftPosition);
         } else if (isDraggingRight) {
-          const maxRightPosition = 816 - leftMargin - MIN_GAP;
-          const newRightPosition = Math.max(816 - rawPosition, 0);
+          const maxRightPosition = width - leftMargin - MIN_GAP;
+          const newRightPosition = Math.max(width - rawPosition, 0);
           const contraintedRightPosition = Math.min(
             newRightPosition,
             maxRightPosition
@@ -57,26 +63,30 @@ const Ruler = () => {
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
-      className="w-[816px] mx-auto h-6 border-b border-gray-300 flex items-end relative select-none print:hidden"
+      className="w-full mx-auto h-6 border-b border-slate-300 flex items-end relative select-none print:hidden"
     >
       <div id="ruler-container" className="w-full h-full relative">
-        <Marker
-          position={leftMargin}
-          isLeft
-          isDragging={isDraggingLeft}
-          onMouseDown={() => setIsDraggingLeft(true)}
-          onDoubleClick={() => setLeftMargin(DEFAULT_MARGIN)}
-        />
-        <Marker
-          position={rightMargin}
-          isDragging={isDraggingRight}
-          onMouseDown={() => setIsDraggingRight(true)}
-          onDoubleClick={() => setRightMargin(DEFAULT_MARGIN)}
-        />
+        {canEdit && (
+          <>
+            <Marker
+              position={leftMargin}
+              isLeft
+              isDragging={isDraggingLeft}
+              onMouseDown={() => setIsDraggingLeft(true)}
+              onDoubleClick={() => setLeftMargin(DEFAULT_MARGIN)}
+            />
+            <Marker
+              position={rightMargin}
+              isDragging={isDraggingRight}
+              onMouseDown={() => setIsDraggingRight(true)}
+              onDoubleClick={() => setRightMargin(DEFAULT_MARGIN)}
+            />
+          </>
+        )}
         <div className="absolute inset-x-0 bottom-0 h-full">
-          <div className="relative h-full w-[816px]">
+          <div className="relative h-full w-full">
             {markers.map((m) => {
-              const pos = (m * 816) / 82;
+              const pos = m * RULER_TICK;
               return (
                 <div
                   key={m}
@@ -85,17 +95,17 @@ const Ruler = () => {
                 >
                   {m % 10 === 0 && (
                     <>
-                      <div className="abolute bottom-0 w-[1px] h-2 bg-neutral-500" />
-                      <span className="absolute bottom-2 text-[10px] text-neutral-500 transform -translate-x-1/2">
+                      <div className="absolute bottom-0 w-[1px] h-2 bg-slate-400" />
+                      <span className="absolute bottom-2 text-[10px] text-slate-500 transform -translate-x-1/2">
                         {m}
                       </span>
                     </>
                   )}
                   {m % 5 === 0 && m % 10 !== 0 && (
-                    <div className="absolute bottom-0 w-[1px] h-1.5 bg-neutral-500" />
+                    <div className="absolute bottom-0 w-[1px] h-1.5 bg-slate-400" />
                   )}
                   {m % 5 !== 0 && (
-                    <div className="absolute bottom-0 w-[1px] h-1 bg-neutral-500" />
+                    <div className="absolute bottom-0 w-[1px] h-1 bg-slate-400" />
                   )}
                 </div>
               );

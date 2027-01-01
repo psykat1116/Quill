@@ -4,6 +4,12 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Navy and pink come from public/logo.svg; the pink is darkened so white text stays readable */
+  --color-brand-navy: #001a49;
+  --color-brand-cyan: #1dace3;
+  --color-brand-pink: #d11d69;
+  /* Background behind pages and lists */
+  --color-canvas: #f8fafc;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
@@ -46,23 +52,23 @@
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.208 0.042 265.755);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.208 0.042 265.755);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.488 0.243 264.376);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.446 0.043 257.281);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.869 0.022 252.894);
+  --ring: oklch(0.623 0.214 259.815);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -193,27 +199,30 @@ html {
   h4,
   h5,
   h6 {
-    line-height: 1.1;
-    margin-top: 2.5rem;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
     text-wrap: pretty;
   }
 
-  h1,
-  h2 {
-    margin-top: 3.5rem;
-    margin-bottom: 1.5rem;
-  }
-
   h1 {
-    font-size: 1.4rem;
+    font-size: 1.75rem;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
   }
 
   h2 {
-    font-size: 1.2rem;
+    font-size: 1.375rem;
+    margin-top: 2rem;
   }
 
   h3 {
-    font-size: 1.1rem;
+    font-size: 1.125rem;
+  }
+
+  > :first-child {
+    margin-top: 0;
   }
 
   h4,
@@ -232,7 +241,7 @@ html {
 
     td,
     th {
-      border: 1px solid black;
+      border: 1px solid #94a3b8;
       box-sizing: border-box;
       min-width: 1em;
       padding: 6px 8px;
@@ -245,7 +254,7 @@ html {
     }
 
     th {
-      background-color: #c7c7c7;
+      background-color: #f1f5f9;
       font-weight: bold;
       text-align: left;
     }
@@ -295,6 +304,44 @@ html {
     }
   }
 
+  /* A picture at the top of the page starts at the margin */
+  > :first-child img {
+    margin-top: 0;
+  }
+
+  blockquote {
+    margin: 1.25rem 0;
+    border-left: 3px solid #cbd5e1;
+    padding-left: 1rem;
+    color: #475569;
+  }
+
+  code {
+    border-radius: 0.25rem;
+    background: #f1f5f9;
+    padding: 0.125rem 0.3rem;
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+  }
+
+  pre {
+    margin: 1.25rem 0;
+    border-radius: 0.5rem;
+    background: #f1f5f9;
+    padding: 0.75rem 1rem;
+    white-space: pre-wrap;
+
+    code {
+      background: none;
+      padding: 0;
+    }
+  }
+
+  hr {
+    margin: 1.5rem 0;
+    border-color: #cbd5e1;
+  }
+
   /* Link Specific Style */
   a {
     @apply text-blue-600;
@@ -302,6 +349,136 @@ html {
 
     &:hover {
       @apply underline;
+    }
+  }
+}
+
+/* Pages. The variables are set in Editor.tsx, the breaks in pagination.ts */
+/* The editor adds these itself, but previews are plain HTML */
+.template-preview {
+  img {
+    margin-inline: auto;
+  }
+
+  p:empty {
+    min-height: 1lh;
+  }
+
+  li[data-type="taskItem"]::before {
+    content: "";
+    flex-shrink: 0;
+    width: 0.8rem;
+    height: 0.8rem;
+    margin: 0.35rem 0.5rem 0 0;
+    border: 1px solid #94a3b8;
+    border-radius: 2px;
+  }
+}
+
+.document-page {
+  display: flex;
+  flex-direction: column;
+  width: var(--page-width);
+  min-height: var(--pages-height);
+  padding: var(--margin-top) var(--margin-right) var(--margin-bottom)
+    var(--margin-left);
+  background: white;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 5%);
+  cursor: text;
+  outline: none;
+
+  .page-break-before {
+    padding-top: var(--page-break);
+  }
+
+  /* A manual break takes no space, so it can't start a page of its own */
+  [data-type="page-break"] {
+    position: relative;
+    height: 0;
+
+    &::after {
+      content: "Page break";
+      position: absolute;
+      inset: 0.25rem 0 auto;
+      border-top: 1px dashed #94a3b8;
+      padding-top: 0.125rem;
+      color: #64748b;
+      font-size: 0.6875rem;
+      line-height: 1;
+      text-align: center;
+      cursor: default;
+    }
+
+    &.ProseMirror-selectednode::after {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+  }
+
+  .search-match {
+    background: #fde68a;
+
+    &.current {
+      background: #fb923c;
+    }
+  }
+
+  /* Keep the line below the added space */
+  hr.page-break-before {
+    border-width: 0 0 1px;
+  }
+
+  .page-break-text {
+    display: block;
+    user-select: none;
+  }
+
+  .page-break-row td {
+    padding: 0;
+    border: none;
+  }
+}
+
+@media print {
+  .document-page {
+    display: block;
+    width: auto;
+    min-height: 0;
+    padding: 0;
+    border: none;
+    box-shadow: none;
+
+    .page-break-before {
+      margin-top: 0 !important;
+      padding-top: 0;
+      break-before: page;
+    }
+
+    /* The space above a list, quote or table stays on the page before, like on
+       screen. Otherwise the last line might not fit. */
+    :has(> .page-break-before:first-child),
+    :has(> :first-child > .page-break-before:first-child),
+    .tableWrapper:has(.page-break-row:first-child) {
+      margin-top: 0 !important;
+    }
+
+    [data-type="page-break"] {
+      display: none;
+    }
+
+    .search-match {
+      background: none;
+    }
+
+    .page-break-text,
+    .page-break-row td {
+      height: 0 !important;
+    }
+
+    .page-break-text,
+    .page-break-row {
+      break-before: page;
     }
   }
 }
@@ -330,6 +507,22 @@ html {
   }
 }
 
+@media print {
+  .floating-threads,
+  .anchored-threads {
+    display: none;
+  }
+}
+
 div[data-radix-popper-content-wrapper] {
   z-index: 50 !important;
+}
+
+.cl-footerItem {
+  display: none;
+}
+
+/* Match Liveblocks comments and notifications to the app */
+.lb-root {
+  --lb-accent: var(--primary);
 }
